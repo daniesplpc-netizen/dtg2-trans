@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PKS Grodzio — DTG2-Trans</title>
+  <style>
+    :root { --bg:#d9dde2; --panel:#f4f6f8; --panel-alt:#e8ecf1; --border:#9aa5b4; --border-dark:#606d7e; --header-bg:#24384c; --header-bg-2:#1b2a39; --text:#1c242b; --muted:#52606d; --link:#0f4c81; --visited:#6b3fa0; --visited-bg:#efe8f7; }
+    * { box-sizing: border-box; }
+    body { margin:0; padding:12px; background:var(--bg); color:var(--text); font-family:Tahoma,Verdana,Arial,sans-serif; font-size:12px; line-height:1.4; }
+    .page { max-width:1180px; margin:0 auto; background:var(--panel); border:1px solid var(--border-dark); }
+    .topbar { background:linear-gradient(to bottom,var(--header-bg),var(--header-bg-2)); color:#fff; padding:10px 14px; border-bottom:1px solid #101922; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
+    .brand-title { font-size:18px; font-weight:bold; }
+    .brand-sub { font-size:11px; color:#c9d6e3; }
+    .nav { background:var(--panel-alt); border-bottom:1px solid var(--border); padding:6px 10px 0; display:flex; flex-wrap:wrap; gap:4px; }
+    .nav-btn { background:#dce2e8; color:var(--text); border:1px solid var(--border); border-bottom:none; padding:6px 12px; font-size:12px; font-weight:bold; text-decoration:none; display:inline-block; }
+    .nav-btn.active { background:var(--panel); border-color:var(--border-dark); position:relative; top:1px; }
+    .content { padding:12px; }
+    .box { background:#fff; border:1px solid var(--border); }
+    .box-head { background:var(--panel-alt); border-bottom:1px solid var(--border); padding:6px 10px; font-weight:bold; color:var(--header-bg); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; }
+    .box-body { padding:10px; }
+    .btn { background:#e4e9ef; color:var(--text); border:1px solid var(--border-dark); padding:4px 8px; font-size:11px; font-weight:bold; text-decoration:none; display:inline-block; }
+    .btn-small { padding:2px 6px; font-size:11px; }
+    .btn.is-visited { background:var(--visited-bg); color:var(--visited); border-color:var(--visited); }
+    table.data-table { width:100%; border-collapse:collapse; font-size:12px; }
+    table.data-table th, table.data-table td { border:1px solid var(--border); padding:6px 8px; text-align:left; vertical-align:middle; }
+    table.data-table th { background:var(--panel-alt); color:var(--header-bg); }
+    tr.section-divider td { background:#e3e7ec; color:var(--header-bg); font-weight:bold; text-transform:uppercase; letter-spacing:0.4px; font-size:11px; }
+    tr.is-retired td { background:#f8f9fa; color:var(--muted); }
+    a.range-link { color:var(--link); font-weight:bold; text-decoration:none; }
+    a.range-link:hover { text-decoration:underline; }
+    a.range-link.is-visited { color:var(--visited); }
+    .hint { font-size:11px; color:var(--muted); margin-top:0; }
+    .summary-pill { font-size:11px; font-weight:normal; color:var(--muted); }
+    .credits-corner { position:fixed; right:10px; bottom:8px; font-size:10px; color:var(--muted); opacity:0.45; user-select:none; pointer-events:none; z-index:50; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <div><div class="brand-title">DTG2-Trans — PKS Grodzio</div><div class="brand-sub">Wykaz taboru operatora PKS Grodzio</div></div>
+      <a class="btn" href="index.html">Powrót do galerii</a>
+    </div>
+    <div class="nav"><a class="nav-btn" href="index.html">Galeria</a><a class="nav-btn active" href="flota-pks-grodzio.html">PKS Grodzio</a></div>
+    <div class="content"><div class="box">
+      <div class="box-head">
+        <div><span>PKS Grodzio (<span id="fleetCount">0</span> wozów)</span> <span id="fleetSummary" class="summary-pill"></span></div>
+        <a class="btn" href="index.html?operator=PKS%20Grodzio">Zdjęcia w bazie</a>
+      </div>
+      <div class="box-body">
+        <p class="hint" id="fleetNote"></p>
+        <table class="data-table"><thead><tr><th>Zakres nr tab.</th><th>Model</th><th>Rocznik</th><th>Wozów</th><th>Zdjęć w bazie</th><th>Wykaz</th></tr></thead><tbody id="fleetTableBody"></tbody></table>
+      </div>
+    </div></div>
+  </div>
+  <div class="credits-corner" aria-hidden="true">bshhha1234 & szyszka_lesna</div>
+  <script>
+    const DB_KEY = 'dtg2_trans_db_v1';
+    const VISITED_KEY = 'dtg2_trans_visited_v1';
+    const OPERATOR = 'PKS Grodzio';
+    const FLEET = [
+      { prefix: '', start: 9301, end: 9305, model: 'NL293 B100',        year: '2017', retired: false },
+      { prefix: '', start: 9311, end: 9359, model: 'Solaris Urbino 12', year: '2017', retired: false }
+    ];
+    function esc(s){ return String(s).replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"'); }
+    function loadDb(){ try{ const r=localStorage.getItem(DB_KEY); const p=r?JSON.parse(r):[]; return Array.isArray(p)?p:[]; }catch{ return []; } }
+    function loadVisited(){ try{ const r=localStorage.getItem(VISITED_KEY); const p=r?JSON.parse(r):[]; return Array.isArray(p)?p:[]; }catch{ return []; } }
+    function markVisited(key){ const set=new Set(loadVisited()); set.add(key); try{ localStorage.setItem(VISITED_KEY,JSON.stringify(Array.from(set))); }catch{} }
+    function detailUrl(r){ return `flota-zakres.html?${new URLSearchParams({ op:OPERATOR, prefix:r.prefix||'', start:String(r.start), end:String(r.end), pad:String(r.pad||0), model:r.model||'', year:r.year||'' }).toString()}`; }
+    function countPhotos(photos, r){
+      const prefix = String(r.prefix || '').trim().toUpperCase();
+      return photos.filter(p => {
+        const clean = String(p.fleet || '').trim().toUpperCase();
+        const m = clean.match(/^([A-Z]*)\s*0*(\d+)$/);
+        if (!m) return false;
+        const n = parseInt(m[2], 10);
+        return !Number.isNaN(n) && m[1] === prefix && n >= r.start && n <= r.end;
+      }).length;
+    }
+    function renderRows(list, visitedSet, photos){
+      return list.map(r => {
+        const units = Math.max(0, r.end - r.start + 1);
+        const cnt = countPhotos(photos, r);
+        const label = `${r.start}–${r.end}`;
+        const url = detailUrl(r);
+        const visitKey = `${OPERATOR}|${label}`;
+        const visitedClass = visitedSet.has(visitKey) ? ' is-visited' : '';
+        return `<tr class="${r.retired?'is-retired':''}"><td><a class="range-link${visitedClass}" data-visit-key="${esc(visitKey)}" href="${esc(url)}">${esc(label)}</a></td><td>${esc(r.model)}</td><td>${esc(r.year||'—')}</td><td>${units}</td><td>${cnt}</td><td><a class="btn btn-small${visitedClass}" data-visit-key="${esc(visitKey)}" href="${esc(url)}">Pokaż wozy</a></td></tr>`;
+      }).join('');
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      const totalUnits = FLEET.reduce((s,r)=>s+Math.max(0,r.end-r.start+1),0);
+      const activeUnits = FLEET.filter(r=>!r.retired).reduce((s,r)=>s+Math.max(0,r.end-r.start+1),0);
+      const retiredUnits = FLEET.filter(r=>r.retired).reduce((s,r)=>s+Math.max(0,r.end-r.start+1),0);
+      const photos = loadDb().filter(x => String(x.type||'').toLowerCase() !== 'tramwaj' && x.operator === OPERATOR);
+      document.getElementById('fleetCount').textContent = String(totalUnits);
+      document.getElementById('fleetSummary').textContent = `Aktywne: ${activeUnits} · Wycofane: ${retiredUnits} · Zdjęć: ${photos.length}`;
+      const tbody = document.getElementById('fleetTableBody'), note = document.getElementById('fleetNote');
+      note.textContent = 'Kliknij zakres, aby otworzyć stronę z każdym wozem oddzielnie. Odwiedzone linki zmieniają kolor.';
+      const visitedSet = new Set(loadVisited());
+      const activeFleet = FLEET.filter(r => !r.retired), retiredFleet = FLEET.filter(r => r.retired);
+      let html = '';
+      if (activeFleet.length) html += `<tr class="section-divider"><td colspan="6">Nie wycofane (${activeUnits})</td></tr>` + renderRows(activeFleet, visitedSet, photos);
+      if (retiredFleet.length) html += `<tr class="section-divider"><td colspan="6">Wycofane (${retiredUnits})</td></tr>` + renderRows(retiredFleet, visitedSet, photos);
+      tbody.innerHTML = html;
+      tbody.addEventListener('click', (e) => {
+        const link = e.target.closest('a[data-visit-key]');
+        if (!link) return;
+        const key = link.getAttribute('data-visit-key');
+        markVisited(key);
+        tbody.querySelectorAll(`a[data-visit-key="${CSS.escape(key)}"]`).forEach(el => el.classList.add('is-visited'));
+      });
+    });
+  </script>
+</body>
+</html>
