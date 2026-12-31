@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wykaz wozów — DTG2-Trans</title>
+  <style>
+    :root { --bg:#d9dde2; --panel:#f4f6f8; --panel-alt:#e8ecf1; --border:#9aa5b4; --border-dark:#606d7e; --header-bg:#24384c; --header-bg-2:#1b2a39; --text:#1c242b; --muted:#52606d; --link:#0f4c81; }
+    * { box-sizing: border-box; }
+    body { margin:0; padding:12px; background:var(--bg); color:var(--text); font-family:Tahoma,Verdana,Arial,sans-serif; font-size:12px; line-height:1.4; }
+    .page { max-width:1180px; margin:0 auto; background:var(--panel); border:1px solid var(--border-dark); }
+    .topbar { background:linear-gradient(to bottom,var(--header-bg),var(--header-bg-2)); color:#fff; padding:10px 14px; border-bottom:1px solid #101922; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
+    .brand-title { font-size:18px; font-weight:bold; }
+    .brand-sub { font-size:11px; color:#c9d6e3; }
+    .nav { background:var(--panel-alt); border-bottom:1px solid var(--border); padding:6px 10px 0; display:flex; flex-wrap:wrap; gap:4px; }
+    .nav-btn { background:#dce2e8; color:var(--text); border:1px solid var(--border); border-bottom:none; padding:6px 12px; font-size:12px; font-weight:bold; text-decoration:none; display:inline-block; }
+    .nav-btn.active { background:var(--panel); border-color:var(--border-dark); position:relative; top:1px; }
+    .content { padding:12px; }
+    .box { background:#fff; border:1px solid var(--border); }
+    .box-head { background:var(--panel-alt); border-bottom:1px solid var(--border); padding:6px 10px; font-weight:bold; color:var(--header-bg); display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+    .box-body { padding:10px; }
+    .btn { background:#e4e9ef; color:var(--text); border:1px solid var(--border-dark); padding:4px 8px; font-size:11px; font-weight:bold; text-decoration:none; display:inline-block; }
+    select { padding:3px 6px; font-size:11px; border:1px solid var(--border-dark); background:#fff; color:var(--text); }
+    table.data-table { width:100%; border-collapse:collapse; font-size:12px; }
+    table.data-table th, table.data-table td { border:1px solid var(--border); padding:6px 8px; text-align:left; vertical-align:middle; }
+    table.data-table th { background:var(--panel-alt); color:var(--header-bg); }
+    a.unit-link { color:var(--link); font-weight:bold; text-decoration:none; }
+    a.unit-link:hover { text-decoration:underline; }
+    .no-photo { color:var(--muted); font-size:11px; font-style:italic; }
+    .thumb-link { display:inline-flex; align-items:center; gap:6px; text-decoration:none; color:var(--link); font-weight:bold; font-size:11px; }
+    .thumb-link img { width:72px; height:44px; object-fit:cover; border:1px solid var(--border-dark); display:block; background:#141a20; }
+    .hint { font-size:11px; color:var(--muted); margin-top:0; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <div>
+        <div class="brand-title" id="topTitle">DTG2-Trans</div>
+        <div class="brand-sub" id="topSub">Wykaz wozów oddzielnie</div>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <a class="btn" id="backOperatorBtn" href="index.html">Wróć do operatora</a>
+        <a class="btn" href="index.html">Powrót do galerii</a>
+      </div>
+    </div>
+    <div class="nav">
+      <a class="nav-btn" href="index.html">Galeria</a>
+      <a class="nav-btn active" id="navOperatorBtn" href="index.html">Operator</a>
+    </div>
+    <div class="content">
+      <div class="box">
+        <div class="box-head">
+          <span id="boxHeading">Wykaz wozów</span>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <select id="sortSelect" aria-label="Sortowanie">
+              <option value="fleet_asc">Nr tab. (rosnąco)</option>
+              <option value="fleet_desc">Nr tab. (malejąco)</option>
+              <option value="year_asc">Rocznik (rosnąco)</option>
+              <option value="year_desc">Rocznik (malejąco)</option>
+            </select>
+            <a class="btn" id="allOpPhotosBtn" href="index.html">Wszystkie zdjęcia operatora</a>
+          </div>
+        </div>
+        <div class="box-body">
+          <p class="hint">Jeśli w bazie pojawi się zdjęcie dla danego wozu, w kolumnie „Akcja” wyświetli się jego miniatura.</p>
+          <table class="data-table">
+            <thead>
+              <tr><th>Nr tab.</th><th>Model</th><th>Rocznik</th><th>Zdjęć w bazie</th><th>Akcja</th></tr>
+            </thead>
+            <tbody id="unitsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const DB_KEY = 'dtg2_trans_db_v1';
+    const OPERATOR_PAGES = {
+      'DTG': 'flota-dtg.html',
+      'Mobilion group': 'flota-mobilion.html',
+      'Relabus': 'flota-relabus.html',
+      'ITS Michal': 'flota-its-michal.html',
+      'KMŁ': 'flota-kml.html'
+    };
+
+    function esc(s){ return String(s).replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"'); }
+    function loadDb(){ try{ const r=localStorage.getItem(DB_KEY); const p=r?JSON.parse(r):[]; return Array.isArray(p)?p:[]; }catch{ return []; } }
+    function fmtNum(prefix, num, pad){ return (prefix || '') + (pad ? String(num).padStart(pad, '0') : String(num)); }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const op = params.get('op') || 'Operator';
+      const prefix = (params.get('prefix') || '').toUpperCase();
+      const start = parseInt(params.get('start') || '0', 10);
+      const end = parseInt(params.get('end') || '0', 10);
+      const pad = parseInt(params.get('pad') || '0', 10) || 0;
+      const model = params.get('model') || '—';
+      const year = params.get('year') || '—';
+
+      const opPage = OPERATOR_PAGES[op] || 'index.html';
+      const startLabel = fmtNum(prefix, start, pad);
+      const endLabel = fmtNum(prefix, end, pad);
+
+      document.title = `${op} ${startLabel}–${endLabel} — DTG2-Trans`;
+      document.getElementById('topTitle').textContent = `DTG2-Trans — ${op} ${startLabel}–${endLabel}`;
+      document.getElementById('topSub').textContent = `Każdy wóz oddzielnie (${model}, ${year})`;
+      document.getElementById('backOperatorBtn').href = opPage;
+      document.getElementById('navOperatorBtn').href = opPage;
+      document.getElementById('navOperatorBtn').textContent = op;
+      document.getElementById('allOpPhotosBtn').href = `index.html?operator=${encodeURIComponent(op)}`;
+
+      const tbody = document.getElementById('unitsTableBody');
+      if (Number.isNaN(start) || Number.isNaN(end) || end < start) {
+        document.getElementById('boxHeading').textContent = `${op} — brak zakresu`;
+        tbody.innerHTML = '<tr><td colspan="5">Nieprawidłowy lub pusty zakres wozów.</td></tr>';
+        return;
+      }
+
+      const unitsCount = end - start + 1;
+      document.getElementById('boxHeading').textContent = `Wykaz wozów ${startLabel}–${endLabel} (${unitsCount} wozów)`;
+
+      const photos = loadDb().filter(x => String(x.type||'').toLowerCase() !== 'tramwaj' && x.operator === op);
+      const parsedYear = parseInt(String(year).match(/\b(19\d{2}|20\d{2})\b/)?.[1] || '0', 10) || 0;
+
+      const items = [];
+      for (let num = start; num <= end; num++) {
+        const label = fmtNum(prefix, num, pad);
+        const unitPhotos = photos.filter(p => {
+          const clean = String(p.fleet || '').trim().toUpperCase();
+          const m = clean.match(/^([A-Z]*)\s*0*(\d+)$/);
+          if (!m) return false;
+          return m[1] === prefix && parseInt(m[2], 10) === num;
+        });
+        items.push({ num, label, model, year, yearNum: parsedYear, unitPhotos });
+      }
+
+      const sortSelect = document.getElementById('sortSelect');
+      function renderUnits() {
+        const mode = sortSelect.value;
+        const sorted = [...items].sort((a, b) => {
+          if (mode === 'fleet_desc') return b.num - a.num;
+          if (mode === 'year_asc') return (a.yearNum - b.yearNum) || (a.num - b.num);
+          if (mode === 'year_desc') return (b.yearNum - a.yearNum) || (a.num - b.num);
+          return a.num - b.num;
+        });
+
+        tbody.innerHTML = sorted.map(it => {
+          const cnt = it.unitPhotos.length;
+          const firstPhoto = it.unitPhotos[0];
+          const galleryUrl = `index.html?operator=${encodeURIComponent(op)}&fleet=${encodeURIComponent(it.label)}`;
+          const actionCell = firstPhoto && firstPhoto.image
+            ? `<a class="thumb-link" href="${esc(galleryUrl)}"><img src="${esc(firstPhoto.image)}" alt="Wóz ${esc(it.label)}" /><span>${cnt > 1 ? `(${cnt})` : ''}</span></a>`
+            : `<span class="no-photo">Brak zdjęcia</span>`;
+
+          return `
+            <tr>
+              <td><a class="unit-link" href="${esc(galleryUrl)}">${esc(it.label)}</a></td>
+              <td>${esc(it.model)}</td>
+              <td>${esc(it.year)}</td>
+              <td>${cnt}</td>
+              <td>${actionCell}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      sortSelect.addEventListener('change', renderUnits);
+      renderUnits();
+    });
+  </script>
+</body>
+</html>

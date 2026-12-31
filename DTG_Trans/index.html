@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DTG2-Trans — Baza zdjęć Driver Transport Game 2</title>
+  <style>
+    :root {
+      --bg: #d9dde2;
+      --panel: #f4f6f8;
+      --panel-alt: #e8ecf1;
+      --border: #9aa5b4;
+      --border-dark: #606d7e;
+      --header-bg: #24384c;
+      --header-bg-2: #1b2a39;
+      --text: #1c242b;
+      --muted: #52606d;
+      --link: #0f4c81;
+      --link-hover: #082f52;
+      --accent: #2c5e8a;
+      --danger: #8f2d2d;
+      --gold: #8a6400;
+      --gold-bg: #fff3c4;
+      --ret-bg: #f2e7e7;
+      --ret: #8f2d2d;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 12px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Tahoma, Verdana, Arial, sans-serif;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .page { max-width: 1180px; margin: 0 auto; background: var(--panel); border: 1px solid var(--border-dark); box-shadow: 0 4px 16px rgba(16, 25, 34, 0.08); }
+
+    .topbar {
+      background: linear-gradient(to bottom, var(--header-bg), var(--header-bg-2));
+      color: #fff;
+      padding: 10px 14px;
+      border-bottom: 1px solid #101922;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-title { font-size: 18px; font-weight: bold; letter-spacing: 0.3px; }
+    .brand-sub { font-size: 11px; color: #c9d6e3; }
+
+    .topbar-right { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .quick-search { display: flex; gap: 4px; align-items: center; }
+
+    .quick-search input {
+      width: 220px;
+      padding: 4px 6px;
+      border: 1px solid #101922;
+      background: #fff;
+      color: var(--text);
+      font-size: 12px;
+    }
+
+    .auth-bar { display: flex; gap: 6px; align-items: center; font-size: 11px; color: #e6eef6; }
+
+    .nav {
+      background: var(--panel-alt);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 10px 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .nav-btn {
+      background: #dce2e8;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-bottom: none;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      user-select: none;
+    }
+
+    .nav-btn:hover { background: #eef2f6; }
+
+    .nav-btn.active {
+      background: var(--panel);
+      border-color: var(--border-dark);
+      position: relative;
+      top: 1px;
+      color: var(--link-hover);
+    }
+
+    .content { padding: 12px; }
+    .box { background: #fff; border: 1px solid var(--border); margin-bottom: 12px; }
+
+    .box-head {
+      background: linear-gradient(to bottom, #f1f4f7, #e3e8ee);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 10px;
+      font-weight: bold;
+      font-size: 12px;
+      color: var(--header-bg);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .box-body { padding: 10px; }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(160px, 1fr));
+      gap: 8px 12px;
+      align-items: end;
+    }
+
+    @media (max-width: 820px) {
+      .filters-grid { grid-template-columns: 1fr 1fr; }
+      .quick-search input { width: 150px; }
+    }
+    @media (max-width: 520px) { .filters-grid { grid-template-columns: 1fr; } }
+
+    label { display: block; font-size: 11px; font-weight: bold; color: var(--muted); margin-bottom: 3px; }
+
+    input[type="text"], input[type="password"], input[type="url"], select, textarea {
+      width: 100%;
+      padding: 5px 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+    }
+
+    input:disabled, select:disabled { background: #e9edf1; color: #6b7785; cursor: not-allowed; }
+    textarea { min-height: 70px; resize: vertical; }
+
+    .btn {
+      background: #e4e9ef;
+      color: var(--text);
+      border: 1px solid var(--border-dark);
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      font-weight: bold;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn:hover { background: #d5dde6; }
+    .btn-primary { background: var(--accent); color: #fff; border-color: #1b3d5c; }
+    .btn-primary:hover { background: #21496b; }
+    .btn-danger { background: #f6e6e6; color: var(--danger); border-color: var(--danger); }
+    .btn-featured { background: var(--gold-bg); color: var(--gold); border-color: #b58900; }
+    .btn-small { padding: 3px 7px; font-size: 11px; }
+
+    .fleet-banner {
+      background: #eef4f9;
+      border: 1px solid var(--accent);
+      color: var(--header-bg);
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .tag-ret {
+      display: inline-block;
+      background: var(--ret-bg);
+      color: var(--ret);
+      border: 1px solid #d5a7a7;
+      padding: 0 5px;
+      font-size: 10px;
+      font-weight: bold;
+      border-radius: 2px;
+      margin-left: 4px;
+    }
+
+    .tag-admin {
+      display: inline-block;
+      background: var(--gold-bg);
+      color: var(--gold);
+      border: 1px solid #b58900;
+      padding: 0 5px;
+      font-size: 10px;
+      font-weight: bold;
+      border-radius: 2px;
+      margin-left: 4px;
+    }
+
+    .gallery-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 960px) { .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 600px) { .gallery-grid { grid-template-columns: 1fr; } }
+
+    .photo-card { background: #fff; border: 1px solid var(--border); display: flex; flex-direction: column; }
+    .photo-card.is-featured { border-color: #b58900; }
+
+    .photo-thumb-wrap {
+      position: relative;
+      background: #141a20;
+      height: 190px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .photo-thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .featured-badge {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      background: var(--gold-bg);
+      color: var(--gold);
+      border: 1px solid #b58900;
+      padding: 1px 6px;
+      font-size: 10px;
+      font-weight: bold;
+    }
+
+    .photo-meta { padding: 8px; font-size: 11px; flex: 1; }
+    .photo-title { font-size: 12px; font-weight: bold; color: var(--link); cursor: pointer; margin-bottom: 4px; }
+    .photo-title:hover { text-decoration: underline; }
+
+    .meta-table { width: 100%; border-collapse: collapse; }
+    .meta-table td { padding: 1px 2px; vertical-align: top; }
+    .meta-table td.k { color: var(--muted); width: 78px; white-space: nowrap; }
+
+    .photo-actions {
+      border-top: 1px solid #dce2e8;
+      background: var(--panel);
+      padding: 5px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    table.data-table th, table.data-table td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+    table.data-table th { background: var(--panel-alt); color: var(--header-bg); }
+    table.data-table tbody tr:hover td { background: #f5f9fc; }
+
+    .op-link { background: none; border: none; padding: 0; color: var(--link); font-weight: bold; font-size: 12px; cursor: pointer; text-align: left; }
+    .op-link:hover { text-decoration: underline; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
+    @media (max-width: 700px) { .form-grid { grid-template-columns: 1fr; } }
+
+    .radio-row { display: flex; gap: 14px; align-items: center; padding: 4px 0; }
+    .radio-row label { display: inline-flex; align-items: center; gap: 5px; margin: 0; color: var(--text); cursor: pointer; }
+
+    .hint { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .empty-state { text-align: center; padding: 36px 16px; color: var(--muted); background: #fff; border: 1px dashed var(--border); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal { background: var(--panel); border: 2px solid var(--header-bg); max-width: 960px; width: 100%; max-height: 92vh; overflow: auto; }
+    .modal.modal-sm { max-width: 440px; }
+    .modal-img-wrap { background: #0e1318; text-align: center; padding: 8px; border-bottom: 1px solid var(--border); }
+    .modal-img-wrap img { max-width: 100%; max-height: 62vh; display: inline-block; }
+
+    .comment-item { border-bottom: 1px solid #dce2e8; padding: 6px 0; font-size: 12px; }
+    .comment-head { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+
+    .status-msg { padding: 6px 10px; border: 1px solid var(--border); background: #eef4f9; color: var(--header-bg); margin-bottom: 10px; font-size: 12px; display: none; }
+    .status-msg.err { background: #fbeaea; border-color: var(--danger); color: var(--danger); }
+    .notice-box { background: #fff8e6; border: 1px solid #c7a249; color: #5c450d; padding: 8px 10px; margin-bottom: 10px; font-size: 12px; }
+    .credits-corner { position: fixed; right: 10px; bottom: 8px; font-size: 10px; color: var(--muted); opacity: 0.45; user-select: none; pointer-events: none; z-index: 50; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <div>
+        <div class="brand-title">DTG2-Trans</div>
+        <div class="brand-sub">Baza zdjęć pojazdów z gry Driver Transport Game 2 (styl phototrans.pl)</div>
+      </div>
+      <div class="topbar-right">
+        <div class="quick-search">
+          <input type="text" id="quickSearchInput" oninput="onSearchInput()" placeholder="Szukaj: wóz, model, operator..." />
+          <button class="btn" type="button" onclick="applyQuickSearch()">Szukaj</button>
+        </div>
+        <div class="auth-bar" id="authBar"></div>
+      </div>
+    </div>
+
+    <div class="nav">
+      <button class="nav-btn active" type="button" data-tab="gallery" onclick="switchTab('gallery')">Galeria (<span id="countGallery">0</span>)</button>
+      <button class="nav-btn" type="button" data-tab="operators" onclick="switchTab('operators')">Operatorzy</button>
+      <button class="nav-btn" type="button" data-tab="add" onclick="switchTab('add')">Dodaj zdjęcie</button>
+      <button class="nav-btn" type="button" data-tab="account" onclick="switchTab('account')">Konto</button>
+      <button class="nav-btn" type="button" data-tab="stats" onclick="switchTab('stats')">Statystyki / Baza</button>
+      <button class="nav-btn" type="button" data-tab="fleet-admin" id="navFleetAdmin" style="display:none;" onclick="switchTab('fleet-admin')">Edycja floty</button>
+    </div>
+
+    <div class="content">
+      <div id="statusBox" class="status-msg"></div>
+
+      <section id="tab-gallery">
+        <div id="fleetMatchBanner" class="fleet-banner" style="display:none;">
+          <div id="fleetMatchText"></div>
+          <div id="fleetMatchActions" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+        </div>
+
+        <div class="box">
+          <div class="box-head">
+            <span>Filtry wyszukiwania</span>
+            <button class="btn btn-small" type="button" onclick="resetFilters()">Wyczyść filtry</button>
+          </div>
+          <div class="box-body">
+            <div class="filters-grid">
+              <div>
+                <label for="filterType">Typ pojazdu</label>
+                <select id="filterType" onchange="onFilterTypeChange()">
+                  <option value="all">Wszystkie</option>
+                  <option value="autobus">Autobus</option>
+                  <option value="tramwaj">Tramwaj</option>
+                </select>
+              </div>
+              <div>
+                <label for="filterOperator">Operator</label>
+                <select id="filterOperator" onchange="onFilterOperatorChange()"></select>
+                <div id="filterOperatorHint" class="hint"></div>
+              </div>
+              <div>
+                <label for="filterSort">Sortowanie</label>
+                <select id="filterSort" onchange="renderGallery()">
+                  <option value="newest">Najnowsze</option>
+                  <option value="oldest">Najstarsze</option>
+                  <option value="likes">Najwięcej polubień</option>
+                  <option value="fleet_asc">Numer taborowy (rosnąco)</option>
+                  <option value="fleet_desc">Numer taborowy (malejąco)</option>
+                  <option value="year_asc">Rocznik (rosnąco)</option>
+                  <option value="year_desc">Rocznik (malejąco)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="box">
+          <div class="box-head">
+            <span>Wyróżnione zdjęcia</span>
+            <span id="filteredCountLabel">0 wyników</span>
+          </div>
+          <div class="box-body">
+            <div id="galleryContainer" class="gallery-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-operators" style="display:none;">
+        <div class="box">
+          <div class="box-head"><span>Operatorzy (dotyczy autobusów)</span></div>
+          <div class="box-body">
+            <p class="hint" style="margin-top:0;">Kliknij nazwę operatora, aby otworzyć jego podstronę floty, albo „Pokaż w galerii”.</p>
+            <table class="data-table">
+              <thead><tr><th>Operator</th><th>Zdjęć</th><th>Unikalnych pojazdów</th><th>Akcja</th></tr></thead>
+              <tbody id="operatorsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-add" style="display:none;">
+        <div class="box">
+          <div class="box-head"><span>Dodaj nowe zdjęcie do bazy</span></div>
+          <div class="box-body">
+            <div id="addAuthNotice" class="notice-box" style="display:none;">
+              Aby dodać zdjęcie, zaloguj się na swoje konto.
+              <button class="btn btn-small btn-primary" type="button" style="margin-left:8px;" onclick="openAuthModal('login')">Zaloguj się</button>
+            </div>
+            <form id="addPhotoForm" onsubmit="handleAddPhoto(event)">
+              <div class="form-grid">
+                <div>
+                  <label>Typ pojazdu *</label>
+                  <div class="radio-row">
+                    <label><input type="radio" name="vehicleType" value="autobus" checked onchange="syncFormOperator()" /> Autobus</label>
+                    <label><input type="radio" name="vehicleType" value="tramwaj" onchange="syncFormOperator()" /> Tramwaj</label>
+                  </div>
+                </div>
+                <div>
+                  <label for="formOperator">Operator (tylko dla autobusów)</label>
+                  <select id="formOperator"></select>
+                  <div id="formOperatorHint" class="hint"></div>
+                </div>
+                <div>
+                  <label for="formModel">Model pojazdu *</label>
+                  <input type="text" id="formModel" required placeholder="np. Urbino 12 III (2015)" />
+                </div>
+                <div>
+                  <label for="formFleet">Numer taborowy</label>
+                  <input type="text" id="formFleet" placeholder="np. 1420 lub A120" />
+                </div>
+                <div>
+                  <label for="formLocation">Lokalizacja / pętla / mapa</label>
+                  <input type="text" id="formLocation" placeholder="np. Dworzec Centralny" />
+                </div>
+                <div>
+                  <label for="formAuthor">Autor zdjęcia *</label>
+                  <input type="text" id="formAuthor" required placeholder="Zalogowany nick" readonly />
+                </div>
+                <div>
+                  <label for="formFile">Plik zdjęcia (JPG/PNG/WEBP, max ~1.6 MB)</label>
+                  <input type="file" id="formFile" accept="image/*" onchange="handleFileSelect(event)" />
+                </div>
+                <div style="grid-column: 1 / -1;">
+                  <label for="formUrl">Lub link URL do zdjęcia (jeśli nie wybierasz pliku)</label>
+                  <input type="url" id="formUrl" placeholder="https://..." />
+                </div>
+                <div style="grid-column: 1 / -1;">
+                  <label for="formDesc">Opis / uwagi</label>
+                  <textarea id="formDesc" placeholder="np. zrzut ekranu z rozkładu porannego"></textarea>
+                </div>
+              </div>
+              <div style="margin-top:12px; display:flex; gap:8px;">
+                <button class="btn btn-primary" type="submit" id="addSubmitBtn">Zapisz w bazie</button>
+                <button class="btn" type="button" onclick="resetFormState()">Wyczyść formularz</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-account" style="display:none;">
+        <div class="box">
+          <div class="box-head"><span>Konto użytkownika</span></div>
+          <div class="box-body" id="accountBody"></div>
+        </div>
+      </section>
+
+      <section id="tab-stats" style="display:none;">
+        <div class="box">
+          <div class="box-head"><span>Statystyki bazy</span></div>
+          <div class="box-body">
+            <table class="data-table">
+              <tbody>
+                <tr><th>Łącznie zdjęć</th><td id="statTotal">0</td></tr>
+                <tr><th>Wyróżnione zdjęcia</th><td id="statFeatured">0</td></tr>
+                <tr><th>Autobusy</th><td id="statBus">0</td></tr>
+                <tr><th>Tramwaje</th><td id="statTram">0</td></tr>
+                <tr><th>Komentarze</th><td id="statComments">0</td></tr>
+                <tr><th>Zarejestrowani użytkownicy</th><td id="statUsers">0</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="box" id="clearDbBox">
+          <div class="box-head"><span>Czyszczenie bazy</span></div>
+          <div class="box-body" style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button class="btn btn-danger" type="button" onclick="clearDatabase()">Wyczyść całą bazę</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-fleet-admin" style="display:none;">
+        <div class="box">
+          <div class="box-head">
+            <span>Edytor floty operatorów (ADMIN)</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <select id="fleetAdminOp" onchange="renderFleetAdmin()" style="width:auto;"></select>
+              <button class="btn btn-small btn-danger" type="button" onclick="resetOperatorFleetOverrides()">Przywróć domyślne</button>
+            </div>
+          </div>
+          <div class="box-body">
+            <p class="hint" style="margin-top:0;">Zmiany zapisują się w <code>localStorage</code> i działają w wyszukiwarce <code>index.html</code> oraz na podstronach operatorów.</p>
+            <div style="overflow-x:auto; margin-bottom:12px;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Prefiks</th><th>Od</th><th>Do</th><th>Model</th><th>Silnik</th><th>Skrzynia</th><th>Rocznik</th><th>Wycofany</th><th>Akcja</th>
+                  </tr>
+                </thead>
+                <tbody id="fleetAdminBody"></tbody>
+              </table>
+            </div>
+            <form id="fleetAddRangeForm" onsubmit="handleFleetAddRange(event)" class="form-grid">
+              <div><label for="faPrefix">Prefiks</label><input type="text" id="faPrefix" placeholder="np. A lub puste" /></div>
+              <div><label for="faStart">Od *</label><input type="text" id="faStart" required placeholder="np. 770" /></div>
+              <div><label for="faEnd">Do *</label><input type="text" id="faEnd" required placeholder="np. 775" /></div>
+              <div><label for="faModel">Model *</label><input type="text" id="faModel" required placeholder="np. Urbino 12 IV Electric" /></div>
+              <div><label for="faEngine">Silnik</label><input type="text" id="faEngine" placeholder="np. DAF PR183S3" /></div>
+              <div><label for="faGearbox">Skrzynia</label><input type="text" id="faGearbox" placeholder="np. Voith D854.5" /></div>
+              <div><label for="faYear">Rocznik</label><input type="text" id="faYear" placeholder="np. 2026" /></div>
+              <div style="display:flex; align-items:flex-end; gap:10px;">
+                <label style="display:inline-flex; align-items:center; gap:5px; margin:0;"><input type="checkbox" id="faRetired" /> Wycofany</label>
+                <button class="btn btn-primary" type="submit">Dodaj zakres</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="photoModal" class="modal-backdrop" onclick="if (event.target === this) closeModal()">
+    <div class="modal">
+      <div class="box-head">
+        <span id="modalTitle">Podgląd zdjęcia</span>
+        <button class="btn btn-small" type="button" onclick="closeModal()">Zamknij</button>
+      </div>
+      <div class="modal-img-wrap"><img id="modalImg" src="" alt="" /></div>
+      <div class="box-body">
+        <table class="meta-table" id="modalMeta"></table>
+        <p id="modalDesc" style="margin:8px 0;"></p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          <button class="btn btn-small" type="button" id="modalLikeBtn" onclick="toggleLikeActive()">Lubię (0)</button>
+          <button class="btn btn-small" type="button" id="modalFeatureBtn" onclick="toggleFeatureActive()">Wyróżnij</button>
+          <button class="btn btn-small btn-danger" type="button" id="modalDeleteBtn" onclick="deleteActivePhoto()">Usuń zdjęcie</button>
+        </div>
+        <div class="box-head" style="margin:0 -10px 8px;"><span>Komentarze</span></div>
+        <div id="modalComments"></div>
+        <form onsubmit="addCommentActive(event)" style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
+          <input type="text" id="commentAuthor" placeholder="Nick" required style="width:160px;" />
+          <input type="text" id="commentText" placeholder="Treść komentarza..." required style="flex:1; min-width:200px;" />
+          <button class="btn btn-primary btn-small" type="submit">Dodaj</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="authModal" class="modal-backdrop" onclick="if (event.target === this) closeAuthModal()">
+    <div class="modal modal-sm">
+      <div class="box-head">
+        <span id="authModalTitle">Logowanie</span>
+        <button class="btn btn-small" type="button" onclick="closeAuthModal()">Zamknij</button>
+      </div>
+      <div class="box-body">
+        <div style="display:flex; gap:6px; margin-bottom:10px;">
+          <button class="btn btn-small" type="button" id="authSwitchLogin" onclick="setAuthMode('login')">Logowanie</button>
+          <button class="btn btn-small" type="button" id="authSwitchRegister" onclick="setAuthMode('register')">Rejestracja</button>
+        </div>
+        <form id="authModalForm" onsubmit="handleAuthSubmit(event)">
+          <div style="margin-bottom:8px;">
+            <label for="authUsername">Nick / login *</label>
+            <input type="text" id="authUsername" required minlength="2" maxlength="32" placeholder="np. Janek_DTG" />
+          </div>
+          <div style="margin-bottom:10px;">
+            <label for="authPassword">Hasło *</label>
+            <input type="password" id="authPassword" required minlength="4" placeholder="min. 4 znaki" />
+          </div>
+          <button class="btn btn-primary" type="submit" id="authSubmitBtn">Zaloguj</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="credits-corner" aria-hidden="true">bshhha1234 & szyszka_lesna</div>
+
+  <script>
+    const DB_KEY = 'dtg2_trans_db_v1';
+    const USERS_KEY = 'dtg2_trans_users_v1';
+    const SESSION_KEY = 'dtg2_trans_session_v1';
+    const CUSTOM_FLEETS_KEY = 'dtg2_trans_custom_fleets_v1';
+    const FLEET_OVERRIDES_KEY = 'dtg2_trans_fleet_overrides_v1';
+    const DEFAULT_OPERATORS = ['Mobilion group', 'Relabus', 'ITS Michal', 'KMŁ', 'DTG', 'PKS Grodzio'];
+
+    const ADMIN_USERNAME = 'bshhha1234';
+    const ADMIN_PLAIN_PASS = 'Daniellekunio1!';
+    const ADMIN_SALT = 'dtg2_admin_salt';
+
+    const DTG_FLEET = [
+      { prefix: '', start: 1000, end: 1014, model: 'Urbino 10 III',          year: '2010' },
+      { prefix: '', start: 1020, end: 1039, model: 'Solbus SM10',            year: '2011' },
+      { prefix: '', start: 1040, end: 1059, model: 'Urbino 10',              year: '2012' },
+      { prefix: '', start: 1200, end: 1224, model: 'SM12',                   year: '2012' },
+      { prefix: '', start: 1411, end: 1430, model: 'Urbino 12',              year: '2015' },
+      { prefix: '', start: 1520, end: 1555, model: 'Urbino 12',              year: '2011' },
+      { prefix: '', start: 1700, end: 1757, model: 'Urbino 12 IV Electric',  year: '2026' },
+      { prefix: '', start: 1901, end: 1910, model: 'Urbino 12 III Electric', year: '2015' },
+      { prefix: '', start: 1911, end: 1920, model: 'Urbino 12 IV Electric',  year: '2018' },
+      { prefix: '', start: 1921, end: 1932, model: 'Urbino 12 IV Electric',  year: '2024' },
+      { prefix: '', start: 1940, end: 1969, model: 'Yutong U12',             year: '2026' },
+      { prefix: '', start: 1970, end: 1987, model: 'Yutong U12',             year: '2024' },
+      { prefix: '', start: 2000, end: 2047, model: 'SM18',                   year: '2014' },
+      { prefix: '', start: 2200, end: 2259, model: 'Conecto G',              year: '2012' },
+      { prefix: '', start: 3400, end: 3469, model: 'NG363',                  year: '2010' },
+      { prefix: '', start: 4200, end: 4249, model: 'NL313 CNG',              year: '2019' },
+      { prefix: '', start: 4300, end: 4339, model: 'Urbino 12 CNG',          year: '2021' },
+      { prefix: '', start: 4400, end: 4434, model: 'Conecto LF',             year: '2017' },
+      { prefix: '', start: 4500, end: 4528, model: 'Scania Citywide LF',     year: '2018' },
+      { prefix: '', start: 5201, end: 5260, model: 'Urbino 18',              year: '2015/16' },
+      { prefix: '', start: 5401, end: 5460, model: 'Urbino 18',              year: '2015' },
+      { prefix: '', start: 5700, end: 5849, model: 'Urbino 18 IV Electric',  year: '2026' },
+      { prefix: '', start: 5850, end: 5861, model: 'Urbino 18 IV Electric',  year: '2024' },
+      { prefix: '', start: 5869, end: 5999, model: 'Urbino 18 IV Electric',  year: '2020' },
+      { prefix: '', start: 6200, end: 6244, model: 'Conecto G',              year: '2017' },
+      { prefix: '', start: 6300, end: 6519, model: 'Urbino 18 IV',           year: '2026' },
+      { prefix: '', start: 7200, end: 7259, model: 'NG313 CNG',              year: '2019' },
+      { prefix: '', start: 7301, end: 7335, model: 'SM18 LNG',               year: '2015' },
+      { prefix: '', start: 7700, end: 7759, model: 'Urbino 18 CNG',          year: '2019' },
+      { prefix: '', start: 7800, end: 7889, model: 'Sancity 18LF LNG',       year: '2022' },
+      { prefix: '', start: 8301, end: 8341, model: 'Urbino 18',              year: '2010' },
+      { prefix: '', start: 8342, end: 8369, model: 'Urbino 18',              year: '2011' },
+      { prefix: '', start: 8441, end: 8465, model: 'Urbino 18',              year: '2014' },
+      { prefix: '', start: 8500, end: 8579, model: 'Urbino 18',              year: '2011' },
+      { prefix: '', start: 8580, end: 8595, model: 'Urbino 18',              year: '2013' },
+      { prefix: '', start: 8800, end: 8899, model: 'Urbino 18',              year: '2008/09' }
+    ];
+
+    const FLEETS_BY_OPERATOR = {
+      'Mobilion group': [
+        { prefix: '',  start: 9201, end: 9254, model: 'U8,9LE',        year: '2016' },
+        { prefix: '',  start: 9801, end: 9854, model: 'Conecto G',     year: '2016' },
+        { prefix: '',  start: 9501, end: 9560, model: 'NL253 Hybrid',  year: '2018' },
+        { prefix: 'A', start: 1,    end: 30,   model: 'Urbino 12 III', year: '2009', pad: 3, retired: true },
+        { prefix: 'A', start: 101,  end: 152,  model: 'Urbino 12 III', year: '2007', pad: 3, retired: true },
+        { prefix: 'A', start: 701,  end: 755,  model: 'Urbino 18 III', year: '2011', pad: 3, retired: true }
+      ],
+      'Relabus': [
+        { prefix: '', start: 9061, end: 9094, model: 'Vectio C',         year: '2018' },
+        { prefix: '', start: 9401, end: 9405, model: 'Urbino 12 hybrid', year: '2016' },
+        { prefix: '', start: 9406, end: 9435, model: 'Urbino 12',        year: '2016' },
+        { prefix: '', start: 9901, end: 9955, model: 'Urbino 18 CNG',    year: '2019' }
+      ],
+      'PKS Grodzio': [
+        { prefix: '', start: 9301, end: 9305, model: 'NL293 B100', year: '2017' },
+        { prefix: '', start: 9311, end: 9359, model: 'Urbino 12',  year: '2017' }
+      ],
+      'KMŁ': [
+        { prefix: '', start: 725, end: 728, model: 'Urbino 12 IV Electric', engine: 'TSA TMPW 34A-28-8 (240kW/326HP)', gearbox: 'Przekładnia 1-biegowa', year: '2026', doors: '2-2-2' },
+        { prefix: '', start: 739, end: 746, model: 'Urbino 12 III',         engine: 'DAF PR183S3 (EEV)',             gearbox: 'Voith D854.5',           year: '2007', doors: '2-2-2', seats: '31 / 90' },
+        { prefix: '', start: 747, end: 747, model: 'Urbino 12 III',         engine: 'DAF PR183S3 (188kW/256HP, EEV)', gearbox: 'Voith D854.5(4)',        year: '2007', doors: '2-2-2', seats: '31 / 90' },
+        { prefix: '', start: 748, end: 753, model: 'Urbino 12 III',         engine: 'DAF PR183S3 (188kW/256HP, EEV)', gearbox: 'Voith D854.5(4)',        year: '2007', doors: '2-2-2', seats: '31 / 90' },
+        { prefix: '', start: 754, end: 758, model: 'Urbino 12 III',         engine: 'Cummins ISB6.7E6 280B (204kW/277HP, E6)', gearbox: 'Voith D854.6(4)', year: '2007', doors: '2-2-2 / 2-2-0', seats: '29 / 104' },
+        { prefix: '', start: 761, end: 761, model: 'Urbino 12 III',         engine: 'Cummins ISB6.7E6 280B (204kW/277HP, E6)', gearbox: 'Voith D854.6(4)', year: '2007', doors: '2-2-2 / 2-2-0', seats: '29 / 104' },
+        { prefix: '', start: 769, end: 769, model: 'Urbino 12 III',         engine: 'DAF PR183S3',                   gearbox: 'Voith D854.5',           year: '2007', retired: true }
+      ],
+      'ITS Michal': []
+    };
+
+    const OPERATOR_FLEET_PAGES = {
+      'DTG': 'flota-dtg.html',
+      'Mobilion group': 'flota-mobilion.html',
+      'Relabus': 'flota-relabus.html',
+      'PKS Grodzio': 'flota-pks-grodzio.html',
+      'ITS Michal': 'flota-its-michal.html',
+      'KMŁ': 'flota-kml.html'
+    };
+
+    let db = [], users = [], currentUser = null, authMode = 'login', pendingFileDataUrl = '', activePhotoId = null, activeFleetFilter = '';
+
+    function esc(str) {
+      return String(str).replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"');
+    }
+    function normOp(op) {
+      return String(op || '').trim().toLowerCase().replace(/kml/g, 'kmł');
+    }
+    function loadCustomFleets() {
+      try { const r = localStorage.getItem(CUSTOM_FLEETS_KEY); const p = r ? JSON.parse(r) : {}; return p && typeof p === 'object' ? p : {}; } catch { return {}; }
+    }
+    function saveCustomFleets(data) {
+      try { localStorage.setItem(CUSTOM_FLEETS_KEY, JSON.stringify(data)); return true; } catch { showStatus('Błąd zapisu własnej floty.', true); return false; }
+    }
+    function loadFleetOverrides() {
+      try { const r = localStorage.getItem(FLEET_OVERRIDES_KEY); const p = r ? JSON.parse(r) : {}; return p && typeof p === 'object' ? p : {}; } catch { return {}; }
+    }
+    function saveFleetOverrides(data) {
+      try { localStorage.setItem(FLEET_OVERRIDES_KEY, JSON.stringify(data)); return true; } catch { showStatus('Błąd zapisu nadpisań floty.', true); return false; }
+    }
+    function getEffectiveOperatorFleet(operator) {
+      const base = (operator === 'DTG' ? DTG_FLEET : (FLEETS_BY_OPERATOR[operator] || [])).map((r, i) => ({
+        ...r, _source: 'base', _index: i
+      }));
+      const overrides = loadFleetOverrides();
+      const opKey = Object.keys(overrides).find(k => normOp(k) === normOp(operator));
+      const opOv = opKey ? overrides[opKey] : {};
+
+      const mergedBase = base.map(r => {
+        const ov = opOv[String(r._index)];
+        return ov ? { ...r, ...ov, _overridden: true } : r;
+      });
+
+      const customRaw = loadCustomFleets();
+      const cKey = Object.keys(customRaw).find(k => normOp(k) === normOp(operator));
+      const custom = (cKey && Array.isArray(customRaw[cKey]) ? customRaw[cKey] : []).map((r, i) => ({
+        ...r, _source: 'custom', _index: i
+      }));
+
+      return [...mergedBase, ...custom];
+    }
+    function getOperatorRanges(operator) {
+      return getEffectiveOperatorFleet(operator);
+    }
+    function formatFleetNum(prefix, num, pad) {
+      const s = pad ? String(num).padStart(pad, '0') : String(num);
+      return (prefix || '') + s;
+    }
+    function openOperatorFleet(op) { window.location.href = OPERATOR_FLEET_PAGES[op] || 'flota-dtg.html'; }
+    function loadUsers() { try { const r = localStorage.getItem(USERS_KEY); const p = r ? JSON.parse(r) : []; return Array.isArray(p) ? p : []; } catch { return []; } }
+    function saveUsers() { try { localStorage.setItem(USERS_KEY, JSON.stringify(users)); } catch {} }
+    function loadSession() {
+      try {
+        const r = localStorage.getItem(SESSION_KEY);
+        if (!r) return null;
+        const p = JSON.parse(r);
+        return p && p.username && users.some(u => u.username.toLowerCase() === String(p.username).toLowerCase()) ? String(p.username) : null;
+      } catch { return null; }
+    }
+    function saveSession(u) { try { if (u) localStorage.setItem(SESSION_KEY, JSON.stringify({ username: u, loggedAt: Date.now() })); else localStorage.removeItem(SESSION_KEY); } catch {} }
+
+    async function hashPassword(password, salt) {
+      const msg = `${salt}:${password}`;
+      if (window.crypto && window.crypto.subtle) {
+        try {
+          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(msg));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        } catch {}
+      }
+      let h = 2166136261;
+      for (let i = 0; i < msg.length; i++) {
+        h ^= msg.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return 'fnv1a_' + (h >>> 0).toString(16).padStart(8, '0');
+    }
+
+    function generateSalt() {
+      if (window.crypto && window.crypto.getRandomValues) {
+        return Array.from(crypto.getRandomValues(new Uint8Array(8))).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      return 'salt_' + Math.random().toString(36).slice(2, 10);
+    }
+
+    function isAdmin() {
+      return Boolean(currentUser && currentUser.toLowerCase() === ADMIN_USERNAME.toLowerCase());
+    }
+
+    async function ensureAdminUser() {
+      const hash = await hashPassword(ADMIN_PLAIN_PASS, ADMIN_SALT);
+      const idx = users.findIndex(u => u.username.toLowerCase() === ADMIN_USERNAME.toLowerCase());
+      if (idx === -1) {
+        users.push({ username: ADMIN_USERNAME, salt: ADMIN_SALT, hash, role: 'admin', createdAt: Date.now() });
+        saveUsers();
+      } else {
+        const u = users[idx];
+        if (u.role !== 'admin' || u.salt !== ADMIN_SALT || u.hash !== hash) {
+          users[idx] = { ...u, salt: ADMIN_SALT, hash, role: 'admin' };
+          saveUsers();
+        }
+      }
+    }
+
+    function normalizeDbItem(item) {
+      const type = String(item.type || '').toLowerCase() === 'tramwaj' ? 'tramwaj' : 'autobus';
+      return {
+        id: String(item.id || Date.now() + Math.random()),
+        type,
+        operator: type === 'tramwaj' ? '' : String(item.operator || ''),
+        model: String(item.model || ''),
+        fleet: String(item.fleet || ''),
+        location: String(item.location || ''),
+        author: String(item.author || ''),
+        desc: String(item.desc || ''),
+        image: String(item.image || ''),
+        createdAt: Number(item.createdAt || Date.now()),
+        likes: Number(item.likes || 0),
+        featured: Boolean(item.featured),
+        comments: Array.isArray(item.comments) ? item.comments : []
+      };
+    }
+    function loadDb() { try { const r = localStorage.getItem(DB_KEY); const p = r ? JSON.parse(r) : []; return Array.isArray(p) ? p.map(normalizeDbItem) : []; } catch { return []; } }
+    function saveDb() { try { localStorage.setItem(DB_KEY, JSON.stringify(db)); return true; } catch { showStatus('Nie udało się zapisać do localStorage.', true); return false; } }
+    function showStatus(msg, isError = false) {
+      const box = document.getElementById('statusBox');
+      box.textContent = msg;
+      box.className = 'status-msg' + (isError ? ' err' : '');
+      box.style.display = 'block';
+      clearTimeout(showStatus._t);
+      showStatus._t = setTimeout(() => { box.style.display = 'none'; }, 4000);
+    }
+    function openAuthModal(mode = 'login') { setAuthMode(mode); document.getElementById('authModal').classList.add('open'); setTimeout(() => document.getElementById('authUsername').focus(), 0); }
+    function closeAuthModal() { document.getElementById('authModal').classList.remove('open'); }
+    function setAuthMode(mode) {
+      authMode = mode === 'register' ? 'register' : 'login';
+      const isReg = authMode === 'register';
+      document.getElementById('authModalTitle').textContent = isReg ? 'Rejestracja konta' : 'Logowanie';
+      document.getElementById('authSubmitBtn').textContent = isReg ? 'Utwórz konto' : 'Zaloguj';
+      document.getElementById('authSwitchLogin').classList.toggle('btn-primary', !isReg);
+      document.getElementById('authSwitchRegister').classList.toggle('btn-primary', isReg);
+    }
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const username = document.getElementById('authUsername').value.trim();
+      const password = document.getElementById('authPassword').value;
+      if (!username || password.length < 4) return;
+      users = loadUsers();
+      await ensureAdminUser();
+      const existing = users.find(u => u.username.toLowerCase() === username.toLowerCase());
+      if (authMode === 'register') {
+        if (existing) { showStatus('Taki nick jest już zajęty.', true); return; }
+        const salt = generateSalt(), hash = await hashPassword(password, salt);
+        users.push({ username, salt, hash, role: 'user', createdAt: Date.now() });
+        saveUsers(); currentUser = username; saveSession(username); closeAuthModal();
+        document.getElementById('authModalForm').reset(); renderAuthUi(); showStatus(`Zarejestrowano i zalogowano jako ${username}.`);
+        return;
+      }
+      if (!existing) { showStatus('Nie znaleziono takiego użytkownika.', true); return; }
+      if (await hashPassword(password, existing.salt) !== existing.hash) { showStatus('Nieprawidłowe hasło.', true); return; }
+      currentUser = existing.username; saveSession(existing.username); closeAuthModal();
+      document.getElementById('authModalForm').reset(); renderAuthUi(); showStatus(`Zalogowano jako ${existing.username}${isAdmin() ? ' (ADMIN)' : ''}.`);
+    }
+    function logoutUser() {
+      currentUser = null;
+      saveSession(null);
+      const activeSection = document.querySelector('section[id^="tab-"]:not([style*="display: none"])');
+      if (activeSection && activeSection.id === 'tab-fleet-admin') switchTab('gallery');
+      renderAuthUi();
+      showStatus('Wylogowano.');
+    }
+    function renderAuthUi() {
+      const bar = document.getElementById('authBar');
+      const adminBadge = isAdmin() ? '<span class="tag-admin">ADMIN</span>' : '';
+      bar.innerHTML = currentUser
+        ? `<span>Zalogowany: <strong>${esc(currentUser)}</strong>${adminBadge}</span><button class="btn btn-small" type="button" onclick="switchTab('account')">Konto</button><button class="btn btn-small" type="button" onclick="logoutUser()">Wyloguj</button>`
+        : `<button class="btn btn-small btn-primary" type="button" onclick="openAuthModal('login')">Zaloguj</button><button class="btn btn-small" type="button" onclick="openAuthModal('register')">Rejestracja</button>`;
+      const notice = document.getElementById('addAuthNotice'), authorInput = document.getElementById('formAuthor'), submitBtn = document.getElementById('addSubmitBtn');
+      if (currentUser) { notice.style.display = 'none'; authorInput.value = currentUser; submitBtn.disabled = false; }
+      else { notice.style.display = ''; authorInput.value = ''; submitBtn.disabled = true; }
+      const commentAuthor = document.getElementById('commentAuthor');
+      if (commentAuthor && currentUser) commentAuthor.value = currentUser;
+      const clearDbBox = document.getElementById('clearDbBox');
+      if (clearDbBox) clearDbBox.style.display = isAdmin() ? '' : 'none';
+      const navFleetAdmin = document.getElementById('navFleetAdmin');
+      if (navFleetAdmin) navFleetAdmin.style.display = isAdmin() ? '' : 'none';
+      renderAccountTab(); renderStats();
+    }
+    function renderAccountTab() {
+      const box = document.getElementById('accountBody');
+      if (!currentUser) { box.innerHTML = `<p style="margin-top:0;">Nie jesteś zalogowany.</p><button class="btn btn-primary" type="button" onclick="openAuthModal('login')">Zaloguj się</button> <button class="btn" type="button" onclick="openAuthModal('register')">Rejestruj konto</button>`; return; }
+      const myPhotos = db.filter(x => x.author.toLowerCase() === currentUser.toLowerCase()).length;
+      const roleLabel = isAdmin() ? 'Administrator (pełne uprawnienia)' : 'Użytkownik';
+      box.innerHTML = `<table class="data-table" style="margin-bottom:10px;"><tbody><tr><th>Zalogowany nick</th><td><strong>${esc(currentUser)}</strong></td></tr><tr><th>Rola</th><td>${esc(roleLabel)}</td></tr><tr><th>Twoje zdjęcia w bazie</th><td>${myPhotos}</td></tr></tbody></table><button class="btn" type="button" onclick="logoutUser()">Wyloguj się</button>`;
+    }
+    function getAllOperators() {
+      const fromDb = db.filter(x => x.type !== 'tramwaj' && x.operator.trim()).map(x => x.operator.trim());
+      return Array.from(new Set([...DEFAULT_OPERATORS, ...fromDb]));
+    }
+    function populateOperatorSelects() {
+      const ops = getAllOperators();
+      const filterSel = document.getElementById('filterOperator'), prevFilter = filterSel.value;
+      filterSel.innerHTML = '<option value="all">Wszyscy operatorzy</option>' + ops.map(op => `<option value="${esc(op)}">${esc(op)}</option>`).join('');
+      filterSel.value = ops.includes(prevFilter) ? prevFilter : 'all';
+      const formSel = document.getElementById('formOperator'), prevForm = formSel.value;
+      formSel.innerHTML = '<option value="">— Brak / wybierz —</option>' + ops.map(op => `<option value="${esc(op)}">${esc(op)}</option>`).join('');
+      formSel.value = ops.includes(prevForm) ? prevForm : '';
+      syncFilterOperator(); syncFormOperator();
+    }
+    function onFilterTypeChange() { syncFilterOperator(); renderGallery(); }
+    function onFilterOperatorChange() { renderGallery(); }
+    function syncFilterOperator() {
+      const isTram = String(document.getElementById('filterType').value).toLowerCase() === 'tramwaj';
+      const sel = document.getElementById('filterOperator'), hint = document.getElementById('filterOperatorHint');
+      if (isTram) { sel.value = 'all'; sel.disabled = true; hint.textContent = 'Dla tramwajów operator jest wyłączony.'; }
+      else { sel.disabled = false; hint.textContent = ''; }
+    }
+    function syncFormOperator() {
+      const checked = document.querySelector('input[name="vehicleType"]:checked');
+      const isTram = checked && String(checked.value).toLowerCase() === 'tramwaj';
+      const sel = document.getElementById('formOperator'), hint = document.getElementById('formOperatorHint');
+      if (isTram) { sel.value = ''; sel.disabled = true; hint.textContent = 'Tramwaje nie mają operatora.'; }
+      else { sel.disabled = false; hint.textContent = ''; }
+    }
+    function switchTab(tab) {
+      if (tab === 'fleet-admin' && !isAdmin()) {
+        showStatus('Tylko administrator ma dostęp do edycji floty.', true);
+        tab = 'gallery';
+      }
+      closeModal();
+      closeAuthModal();
+      if (window.getSelection) {
+        const sel = window.getSelection();
+        if (sel && sel.removeAllRanges) sel.removeAllRanges();
+      }
+      const tabs = ['gallery', 'operators', 'add', 'account', 'stats', 'fleet-admin'];
+      tabs.forEach(t => {
+        const el = document.getElementById('tab-' + t);
+        if (el) el.style.display = t === tab ? 'block' : 'none';
+      });
+      document.querySelectorAll('.nav-btn[data-tab]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      if (tab === 'gallery') renderGallery();
+      if (tab === 'operators') renderOperators();
+      if (tab === 'add') { renderAuthUi(); syncFormOperator(); }
+      if (tab === 'account') renderAccountTab();
+      if (tab === 'stats') renderStats();
+      if (tab === 'fleet-admin') renderFleetAdmin();
+    }
+    function findFleetMatches(query) {
+      const raw = String(query || '').trim();
+      if (!raw) return [];
+      const q = raw.toLowerCase();
+      const parsedFleet = raw.toUpperCase().match(/^([A-Z]*)\s*0*(\d+)$/);
+      const ops = Array.from(new Set(['DTG', ...Object.keys(FLEETS_BY_OPERATOR)]));
+      const matches = [];
+      for (const op of ops) {
+        for (const r of getOperatorRanges(op)) {
+          const start = Number(r.start), end = Number(r.end), rangePref = String(r.prefix || '').toUpperCase();
+          const inRange = Boolean(parsedFleet && !Number.isNaN(start) && !Number.isNaN(end) && parsedFleet[1] === rangePref && parseInt(parsedFleet[2], 10) >= start && parseInt(parsedFleet[2], 10) <= end);
+          const specMatch = [r.model, r.engine, r.gearbox].some(v => String(v || '').toLowerCase().includes(q));
+          if (normOp(q) === normOp(op) || inRange || specMatch) {
+            matches.push({
+              operator: op,
+              startLabel: formatFleetNum(rangePref, start, r.pad),
+              endLabel: formatFleetNum(rangePref, end, r.pad),
+              model: r.model || '—',
+              engine: r.engine || '',
+              gearbox: r.gearbox || '',
+              year: r.year || '—',
+              retired: Boolean(r.retired),
+              exactFleet: inRange
+            });
+          }
+        }
+      }
+      return matches;
+    }
+    function updateFleetMatchBanner(query) {
+      const banner = document.getElementById('fleetMatchBanner'), textEl = document.getElementById('fleetMatchText'), actionsEl = document.getElementById('fleetMatchActions');
+      const q = String(query || '').trim();
+      if (!q) { banner.style.display = 'none'; return; }
+      const matches = findFleetMatches(q), matchedOperator = getAllOperators().find(op => normOp(op) === normOp(q));
+      if (!matches.length && !matchedOperator && !activeFleetFilter) { banner.style.display = 'none'; return; }
+      const top = matches.find(m => m.exactFleet) || matches[0];
+      const ops = matches.length ? Array.from(new Set(matches.map(m => m.operator))) : (matchedOperator ? [matchedOperator] : []);
+      const fleetNote = activeFleetFilter ? ` (aktywny filtr wozu: <strong>${esc(activeFleetFilter)}</strong>)` : '';
+      const specInfo = top && (top.engine || top.gearbox) ? `, ${esc([top.engine, top.gearbox].filter(Boolean).join(' / '))}` : '';
+      const retBadge = top && top.retired ? '<span class="tag-ret">WYCOFANY</span>' : '';
+      textEl.innerHTML = top && top.exactFleet
+        ? `Wóz <strong>#${esc(q.toUpperCase())}</strong>${retBadge} → operator: <strong>${esc(top.operator)}</strong> (${esc(top.model)}, ${esc(top.year)}${specInfo}, zakres ${esc(top.startLabel)}–${esc(top.endLabel)})${fleetNote}`
+        : matches.length
+          ? `Dopasowano flotę dla „<strong>${esc(q)}</strong>” → operator: <strong>${esc(ops.join(', '))}</strong>${fleetNote}`
+          : matchedOperator
+            ? `Operator: <strong>${esc(matchedOperator)}</strong> (brak jeszcze wpisanych zakresów floty)${fleetNote}`
+            : `Filtr wozu: <strong>${esc(activeFleetFilter)}</strong>`;
+      const clearFleetBtn = activeFleetFilter
+        ? `<button class="btn btn-small" type="button" onclick="clearFleetFilter()">Pokaż wszystkie wozy</button>`
+        : '';
+      actionsEl.innerHTML = ops.map(op =>
+        `<a class="btn btn-small btn-primary" href="${esc(OPERATOR_FLEET_PAGES[op] || 'index.html')}">Otwórz ${esc(op)}</a>` +
+        `<button class="btn btn-small" type="button" onclick="filterByOperator('${esc(op)}')">Zdjęcia ${esc(op)}</button>`
+      ).join('') + clearFleetBtn;
+      banner.style.display = 'flex';
+    }
+    function clearFleetFilter() {
+      activeFleetFilter = '';
+      document.getElementById('quickSearchInput').value = '';
+      updateFleetMatchBanner('');
+      renderGallery();
+    }
+    function onSearchInput() {
+      const val = document.getElementById('quickSearchInput').value;
+      if (activeFleetFilter && val.trim().toLowerCase() !== activeFleetFilter.toLowerCase()) {
+        activeFleetFilter = '';
+      }
+      updateFleetMatchBanner(val);
+      renderGallery();
+    }
+    function applyQuickSearch() {
+      const q = document.getElementById('quickSearchInput').value.trim();
+      updateFleetMatchBanner(q);
+      const matchedOperator = getAllOperators().find(op => normOp(op) === normOp(q));
+      if (matchedOperator) { document.getElementById('filterType').value = 'autobus'; syncFilterOperator(); document.getElementById('filterOperator').value = matchedOperator; }
+      switchTab('gallery'); renderGallery();
+    }
+    function resetFilters() {
+      activeFleetFilter = '';
+      document.getElementById('quickSearchInput').value = '';
+      updateFleetMatchBanner('');
+      document.getElementById('filterType').value = 'all';
+      document.getElementById('filterSort').value = 'newest';
+      syncFilterOperator();
+      document.getElementById('filterOperator').value = 'all';
+      renderGallery();
+    }
+
+    function parseFleetSortKey(fleetStr) {
+      const raw = String(fleetStr || '').trim().toUpperCase();
+      if (!raw) return { hasFleet: false, prefix: '', num: Number.MAX_SAFE_INTEGER, raw: '' };
+      const m = raw.match(/^([A-Z]*)\s*0*(\d+)/);
+      return m
+        ? { hasFleet: true, prefix: m[1] || '', num: parseInt(m[2], 10), raw }
+        : { hasFleet: true, prefix: raw, num: Number.MAX_SAFE_INTEGER, raw };
+    }
+    function compareFleet(a, b, dir = 1) {
+      const ka = parseFleetSortKey(a.fleet), kb = parseFleetSortKey(b.fleet);
+      if (ka.hasFleet !== kb.hasFleet) return ka.hasFleet ? -1 : 1;
+      if (ka.prefix !== kb.prefix) return ka.prefix.localeCompare(kb.prefix, 'pl') * dir;
+      if (ka.num !== kb.num) return (ka.num - kb.num) * dir;
+      return ka.raw.localeCompare(kb.raw, 'pl') * dir;
+    }
+    function extractYear(item) {
+      for (const src of [item.model, item.desc]) {
+        const m = src && String(src).match(/\b(19\d{2}|20\d{2})\b/);
+        if (m) return parseInt(m[1], 10);
+      }
+      return null;
+    }
+    function compareYear(a, b, dir = 1) {
+      const ya = extractYear(a), yb = extractYear(b);
+      if (ya === null && yb === null) return 0;
+      if (ya === null) return 1;
+      if (yb === null) return -1;
+      return ya !== yb ? (ya - yb) * dir : compareFleet(a, b, 1);
+    }
+
+    function getFilteredPhotos() {
+      const q = document.getElementById('quickSearchInput').value.trim().toLowerCase();
+      const type = String(document.getElementById('filterType').value).toLowerCase();
+      const op = document.getElementById('filterOperator').value;
+      const sort = document.getElementById('filterSort').value;
+      const fleetFilter = activeFleetFilter.trim().toLowerCase();
+
+      const list = db.filter(item => {
+        if (type !== 'all' && item.type !== type) return false;
+        if (type !== 'tramwaj' && op !== 'all' && normOp(item.operator) !== normOp(op)) return false;
+        if (fleetFilter && !item.fleet.toLowerCase().includes(fleetFilter)) return false;
+        if (q) {
+          const hay = [item.model, item.fleet, item.operator, item.location, item.author, item.desc].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      list.sort((a, b) => {
+        if (a.featured !== b.featured) return a.featured ? -1 : 1;
+        if (sort === 'oldest') return a.createdAt - b.createdAt;
+        if (sort === 'likes') return b.likes - a.likes || b.createdAt - a.createdAt;
+        if (sort === 'fleet_asc') return compareFleet(a, b, 1) || (b.createdAt - a.createdAt);
+        if (sort === 'fleet_desc') return compareFleet(a, b, -1) || (b.createdAt - a.createdAt);
+        if (sort === 'year_asc') return compareYear(a, b, 1) || (b.createdAt - a.createdAt);
+        if (sort === 'year_desc') return compareYear(a, b, -1) || (b.createdAt - a.createdAt);
+        return b.createdAt - a.createdAt;
+      });
+      return list;
+    }
+
+    function renderGallery() {
+      document.getElementById('countGallery').textContent = String(db.length);
+      const list = getFilteredPhotos();
+      document.getElementById('filteredCountLabel').textContent = list.length + ' wyników';
+      const container = document.getElementById('galleryContainer');
+      if (!list.length) {
+        const msg = activeFleetFilter
+          ? `Brak zdjęć dla wozu <strong>${esc(activeFleetFilter)}</strong> w bazie.`
+          : 'Brak zdjęć w bazie.';
+        container.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">${msg}</div>`;
+        return;
+      }
+      container.innerHTML = list.map(item => `
+        <div class="photo-card ${item.featured ? 'is-featured' : ''}">
+          <div class="photo-thumb-wrap" onclick="openModal('${esc(item.id)}')">
+            ${item.featured ? '<span class="featured-badge">WYRÓŻNIONE</span>' : ''}
+            <img src="${esc(item.image)}" alt="${esc(item.model)}" />
+          </div>
+          <div class="photo-meta">
+            <div class="photo-title" onclick="openModal('${esc(item.id)}')">${esc(item.model)}</div>
+            <table class="meta-table">
+              <tr><td class="k">Typ:</td><td>${item.type === 'tramwaj' ? 'Tramwaj' : 'Autobus'}</td></tr>
+              ${item.type !== 'tramwaj' && item.operator ? `<tr><td class="k">Operator:</td><td>${esc(item.operator)}</td></tr>` : ''}
+              ${item.fleet ? `<tr><td class="k">Nr tab.:</td><td>${esc(item.fleet)}</td></tr>` : ''}
+              <tr><td class="k">Autor:</td><td>${esc(item.author)}</td></tr>
+            </table>
+          </div>
+          <div class="photo-actions">
+            <span>❤ ${item.likes} | 💬 ${item.comments.length}</span>
+            <button class="btn btn-small" type="button" onclick="openModal('${esc(item.id)}')">Otwórz</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    function renderOperators() {
+      const tbody = document.getElementById('operatorsTableBody');
+      if (!tbody) return;
+      const ops = getAllOperators();
+      tbody.innerHTML = ops.map(op => {
+        const matching = db.filter(x => x.type !== 'tramwaj' && normOp(x.operator) === normOp(op));
+        const ranges = getOperatorRanges(op);
+        const fleetUnits = ranges.reduce((s, r) => s + Math.max(0, Number(r.end) - Number(r.start) + 1), 0);
+        const unique = fleetUnits > 0 ? fleetUnits : new Set(matching.map(x => `${String(x.model || '').toLowerCase()}|${String(x.fleet || '').toLowerCase()}`)).size;
+        return `<tr><td><button class="op-link" type="button" onclick="openOperatorFleet('${esc(op)}')">${esc(op)}</button></td><td>${matching.length}</td><td>${unique}</td><td><button class="btn btn-small" type="button" onclick="filterByOperator('${esc(op)}')">Pokaż w galerii</button></td></tr>`;
+      }).join('');
+    }
+    function filterByOperator(op) { document.getElementById('filterType').value = 'autobus'; syncFilterOperator(); document.getElementById('filterOperator').value = op; switchTab('gallery'); }
+    function renderStats() {
+      document.getElementById('statTotal').textContent = String(db.length);
+      document.getElementById('statFeatured').textContent = String(db.filter(x => x.featured).length);
+      document.getElementById('statBus').textContent = String(db.filter(x => x.type === 'autobus').length);
+      document.getElementById('statTram').textContent = String(db.filter(x => x.type === 'tramwaj').length);
+      document.getElementById('statComments').textContent = String(db.reduce((a, x) => a + x.comments.length, 0));
+      document.getElementById('statUsers').textContent = String(users.length);
+    }
+    function handleFileSelect(e) {
+      const file = e.target.files && e.target.files[0]; pendingFileDataUrl = '';
+      if (!file) return;
+      if (file.size > 1.6 * 1024 * 1024) { showStatus('Plik jest za duży (limit ok. 1.6 MB).', true); e.target.value = ''; return; }
+      const reader = new FileReader(); reader.onload = () => { pendingFileDataUrl = String(reader.result || ''); }; reader.readAsDataURL(file);
+    }
+    function resetFormState() { document.getElementById('addPhotoForm').reset(); document.querySelector('input[name="vehicleType"][value="autobus"]').checked = true; pendingFileDataUrl = ''; renderAuthUi(); syncFormOperator(); }
+    function handleAddPhoto(e) {
+      e.preventDefault();
+      if (!currentUser) { showStatus('Musisz być zalogowany.', true); openAuthModal('login'); return; }
+      const type = String(document.querySelector('input[name="vehicleType"]:checked').value).toLowerCase();
+      const image = pendingFileDataUrl || document.getElementById('formUrl').value.trim();
+      if (!image) { showStatus('Wybierz plik lub podaj URL.', true); return; }
+      const item = normalizeDbItem({
+        id: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 7),
+        type, operator: type === 'tramwaj' ? '' : document.getElementById('formOperator').value.trim(),
+        model: document.getElementById('formModel').value.trim(), fleet: document.getElementById('formFleet').value.trim(),
+        location: document.getElementById('formLocation').value.trim(), author: currentUser,
+        desc: document.getElementById('formDesc').value.trim(), image, createdAt: Date.now(), likes: 0, featured: false, comments: []
+      });
+      db.unshift(item);
+      if (!saveDb()) { db.shift(); return; }
+      resetFormState(); populateOperatorSelects(); showStatus('Zdjęcie zostało dodane.'); switchTab('gallery');
+    }
+    function openModal(id) {
+      const item = db.find(x => x.id === id); if (!item) return; activePhotoId = id;
+      document.getElementById('modalTitle').textContent = `${item.model} (${item.type === 'tramwaj' ? 'Tramwaj' : 'Autobus'})`;
+      document.getElementById('modalImg').src = item.image; document.getElementById('modalDesc').textContent = item.desc || '';
+      const featureBtn = document.getElementById('modalFeatureBtn');
+      featureBtn.textContent = item.featured ? 'Odwyróżnij' : 'Wyróżnij';
+      featureBtn.className = item.featured ? 'btn btn-small btn-featured' : 'btn btn-small';
+      featureBtn.style.display = isAdmin() ? '' : 'none';
+      document.getElementById('modalDeleteBtn').style.display = (isAdmin() || (currentUser && item.author.toLowerCase() === currentUser.toLowerCase())) ? '' : 'none';
+      const commentAuthor = document.getElementById('commentAuthor'); commentAuthor.value = currentUser || ''; commentAuthor.readOnly = Boolean(currentUser);
+      const rows = [
+        ['Status', item.featured ? 'Wyróżnione' : 'Standardowe'],
+        ['Typ', item.type === 'tramwaj' ? 'Tramwaj' : 'Autobus'],
+        item.type !== 'tramwaj' && item.operator ? ['Operator', item.operator] : null,
+        item.fleet ? ['Nr taborowy', item.fleet] : null,
+        item.location ? ['Lokalizacja', item.location] : null,
+        ['Autor', item.author], ['Data', new Date(item.createdAt).toLocaleString('pl-PL')]
+      ].filter(Boolean);
+      document.getElementById('modalMeta').innerHTML = rows.map(([k, v]) => `<tr><td class="k">${esc(k)}:</td><td>${esc(v)}</td></tr>`).join('');
+      renderModalComments(item); document.getElementById('photoModal').classList.add('open');
+    }
+    function closeModal() { activePhotoId = null; document.getElementById('photoModal').classList.remove('open'); }
+    function renderModalComments(item) {
+      document.getElementById('modalLikeBtn').textContent = `Lubię (${item.likes})`;
+      const box = document.getElementById('modalComments');
+      box.innerHTML = item.comments.length ? item.comments.map(c => `<div class="comment-item"><div class="comment-head"><strong>${esc(c.author)}</strong> · ${esc(new Date(c.at).toLocaleString('pl-PL'))}</div><div>${esc(c.text)}</div></div>`).join('') : '<div class="hint">Brak komentarzy.</div>';
+    }
+    function toggleLikeActive() { const item = db.find(x => x.id === activePhotoId); if (!item) return; item.likes += 1; saveDb(); renderModalComments(item); renderGallery(); }
+    function toggleFeatureActive() {
+      if (!isAdmin()) { showStatus('Tylko admin może wyróżniać zdjęcia.', true); return; }
+      const item = db.find(x => x.id === activePhotoId); if (!item) return;
+      item.featured = !item.featured; saveDb(); openModal(item.id); renderGallery(); renderStats();
+    }
+    function addCommentActive(e) {
+      e.preventDefault(); const item = db.find(x => x.id === activePhotoId); if (!item) return;
+      const author = (currentUser || document.getElementById('commentAuthor').value).trim(), text = document.getElementById('commentText').value.trim();
+      if (!author || !text) return;
+      item.comments.push({ author, text, at: Date.now() }); saveDb(); document.getElementById('commentText').value = ''; renderModalComments(item); renderGallery();
+    }
+    function deleteActivePhoto() {
+      const item = db.find(x => x.id === activePhotoId);
+      if (!item || (!isAdmin() && (!currentUser || item.author.toLowerCase() !== currentUser.toLowerCase()))) {
+        showStatus('Usuwać można tylko własne zdjęcia.', true);
+        return;
+      }
+      db = db.filter(x => x.id !== activePhotoId); saveDb(); closeModal(); populateOperatorSelects(); renderGallery(); renderStats();
+    }
+    function clearDatabase() {
+      if (!isAdmin()) { showStatus('Tylko admin może wyczyścić bazę.', true); return; }
+      db = []; saveDb(); populateOperatorSelects(); renderGallery(); renderOperators(); renderStats(); showStatus('Baza wyczyszczona.');
+    }
+
+    function renderFleetAdmin() {
+      if (!isAdmin()) { switchTab('gallery'); return; }
+      const ops = ['DTG', 'Mobilion group', 'Relabus', 'PKS Grodzio', 'KMŁ', 'ITS Michal'];
+      const sel = document.getElementById('fleetAdminOp');
+      if (!sel.options.length) {
+        sel.innerHTML = ops.map(op => `<option value="${esc(op)}">${esc(op)}</option>`).join('');
+      }
+      const op = sel.value || 'KMŁ';
+      const rows = getEffectiveOperatorFleet(op);
+      const tbody = document.getElementById('fleetAdminBody');
+      tbody.innerHTML = rows.length ? rows.map((r, idx) => `
+        <tr data-source="${r._source}" data-index="${r._index}">
+          <td><input type="text" class="fa-prefix" value="${esc(r.prefix || '')}" style="width:56px;" /></td>
+          <td><input type="text" class="fa-start" value="${esc(r.start)}" style="width:68px;" /></td>
+          <td><input type="text" class="fa-end" value="${esc(r.end)}" style="width:68px;" /></td>
+          <td><input type="text" class="fa-model" value="${esc(r.model || '')}" /></td>
+          <td><input type="text" class="fa-engine" value="${esc(r.engine || '')}" /></td>
+          <td><input type="text" class="fa-gearbox" value="${esc(r.gearbox || '')}" /></td>
+          <td><input type="text" class="fa-year" value="${esc(r.year || '')}" style="width:74px;" /></td>
+          <td style="text-align:center;"><input type="checkbox" class="fa-retired" ${r.retired ? 'checked' : ''} /></td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-small btn-primary" type="button" onclick="saveFleetAdminRow('${esc(op)}', ${idx})">Zapisz</button>
+            ${r._source === 'custom' ? `<button class="btn btn-small btn-danger" type="button" onclick="deleteCustomFleetRow('${esc(op)}', ${r._index})">Usuń</button>` : ''}
+          </td>
+        </tr>
+      `).join('') : '<tr><td colspan="9">Brak zakresów dla tego operatora.</td></tr>';
+    }
+    function saveFleetAdminRow(op, rowIdx) {
+      if (!isAdmin()) return;
+      const tr = document.querySelectorAll('#fleetAdminBody tr')[rowIdx];
+      if (!tr) return;
+      const source = tr.dataset.source;
+      const index = Number(tr.dataset.index);
+      const entry = {
+        prefix: tr.querySelector('.fa-prefix').value.trim(),
+        start: parseInt(tr.querySelector('.fa-start').value, 10),
+        end: parseInt(tr.querySelector('.fa-end').value, 10),
+        model: tr.querySelector('.fa-model').value.trim(),
+        engine: tr.querySelector('.fa-engine').value.trim(),
+        gearbox: tr.querySelector('.fa-gearbox').value.trim(),
+        year: tr.querySelector('.fa-year').value.trim(),
+        retired: tr.querySelector('.fa-retired').checked
+      };
+      if (Number.isNaN(entry.start) || Number.isNaN(entry.end) || !entry.model) {
+        showStatus('Podaj poprawne numery Od/Do oraz model.', true);
+        return;
+      }
+      if (source === 'custom') {
+        const custom = loadCustomFleets();
+        custom[op] = Array.isArray(custom[op]) ? custom[op] : [];
+        custom[op][index] = { ...custom[op][index], ...entry };
+        saveCustomFleets(custom);
+      } else {
+        const ov = loadFleetOverrides();
+        ov[op] = ov[op] || {};
+        ov[op][String(index)] = entry;
+        saveFleetOverrides(ov);
+      }
+      showStatus(`Zapisano zakres dla ${op}.`);
+      renderFleetAdmin();
+      renderOperators();
+    }
+    function deleteCustomFleetRow(op, index) {
+      if (!isAdmin()) return;
+      const custom = loadCustomFleets();
+      if (!Array.isArray(custom[op])) return;
+      custom[op].splice(index, 1);
+      saveCustomFleets(custom);
+      showStatus('Usunięto własny zakres.');
+      renderFleetAdmin();
+      renderOperators();
+    }
+    function handleFleetAddRange(e) {
+      e.preventDefault();
+      if (!isAdmin()) return;
+      const op = document.getElementById('fleetAdminOp').value;
+      const start = parseInt(document.getElementById('faStart').value, 10);
+      const end = parseInt(document.getElementById('faEnd').value, 10);
+      const model = document.getElementById('faModel').value.trim();
+      if (Number.isNaN(start) || Number.isNaN(end) || !model) { showStatus('Uzupełnij Od, Do i Model.', true); return; }
+      const custom = loadCustomFleets();
+      custom[op] = Array.isArray(custom[op]) ? custom[op] : [];
+      custom[op].push({
+        prefix: document.getElementById('faPrefix').value.trim(),
+        start, end, model,
+        engine: document.getElementById('faEngine').value.trim(),
+        gearbox: document.getElementById('faGearbox').value.trim(),
+        year: document.getElementById('faYear').value.trim(),
+        retired: document.getElementById('faRetired').checked
+      });
+      saveCustomFleets(custom);
+      e.target.reset();
+      showStatus(`Dodano zakres do ${op}.`);
+      renderFleetAdmin();
+      renderOperators();
+    }
+    function resetOperatorFleetOverrides() {
+      if (!isAdmin()) return;
+      const op = document.getElementById('fleetAdminOp').value;
+      const ov = loadFleetOverrides();
+      delete ov[op];
+      saveFleetOverrides(ov);
+      const custom = loadCustomFleets();
+      delete custom[op];
+      saveCustomFleets(custom);
+      showStatus(`Przywrócono domyślną flotę dla ${op}.`);
+      renderFleetAdmin();
+      renderOperators();
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      users = loadUsers();
+      await ensureAdminUser();
+      currentUser = loadSession();
+      db = loadDb();
+      populateOperatorSelects(); renderAuthUi();
+      const params = new URLSearchParams(window.location.search);
+      const opParam = params.get('operator');
+      const fleetParam = params.get('fleet');
+      if (fleetParam) {
+        activeFleetFilter = fleetParam.trim();
+        document.getElementById('quickSearchInput').value = activeFleetFilter;
+        updateFleetMatchBanner(activeFleetFilter);
+      }
+      const matchedOpParam = opParam ? getAllOperators().find(op => normOp(op) === normOp(opParam)) : null;
+      if (matchedOpParam) {
+        document.getElementById('filterType').value = 'autobus';
+        syncFilterOperator();
+        document.getElementById('filterOperator').value = matchedOpParam;
+        switchTab('gallery');
+      } else {
+        renderGallery();
+      }
+      renderOperators(); renderStats();
+    });
+  </script>
+</body>
+</html>
